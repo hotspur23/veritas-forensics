@@ -117,17 +117,25 @@ document.addEventListener('DOMContentLoaded', function() {
         const data = {};
         formData.forEach((value, key) => { data[key] = value; });
 
-        const response = await fetch('/api/contact', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(data)
-        });
+        // Nothing on this site can send email, so compose the message in the
+        // visitor's own email app instead of claiming it was delivered.
+        const subject = 'Consultation request — ' + (data.name || 'Website enquiry');
+        const bodyLines = [
+          'Name: ' + (data.name || ''),
+          'Email: ' + (data.email || ''),
+          'Phone: ' + (data.phone || ''),
+          'Inquiry type: ' + (data['inquiry-type'] || ''),
+          '',
+          data.message || ''
+        ];
+        window.location.href = 'mailto:wrexham23@icloud.com'
+          + '?subject=' + encodeURIComponent(subject)
+          + '&body=' + encodeURIComponent(bodyLines.join('\n'));
 
-        const result = await response.json();
+        const result = { success: true, message: 'Opening your email app — press send there and your message reaches us.' };
 
-        if (response.ok && result.success) {
-          // Show success message
-          submitBtn.textContent = 'Message Sent ✓';
+        if (result.success) {
+          submitBtn.textContent = 'Opening email…';
           submitBtn.style.background = '#27ae60';
           this.reset();
 
